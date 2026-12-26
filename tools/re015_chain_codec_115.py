@@ -199,8 +199,10 @@ def decode(image, va):
             if not rex and rm[0] == 'reg' and rm[1] >= 4:
                 raise Reject('legacy high-byte register at 0x%x' % va)
             v = imm(1)
+        elif op == 0x83:
+            v = sx(imm(1), 8)
         else:
-            v = sx(imm(1), 8) if op == 0x83 else sx(imm(4), 32)
+            v = sx(imm(2), 16) if (opsize16 and not w) else sx(imm(4), 32)
         kw.update(op=names[sub], rm=rm, imm=v, ext='imm')
     elif not two and 0xb8 <= op <= 0xbf:
         r = (op - 0xb8) | (rex_b << 3)
